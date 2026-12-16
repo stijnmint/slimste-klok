@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Slimste Klok">
+<meta name="theme-color" content="#050c1c">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Slimste Klok</title>
+<style>
+:root{
+  --bg0:#02060f; --bg1:#071632; --bg2:#123a6e;
+  --blue:#3aa8ff; --blue2:#8fd3ff; --warm:#ff9a2e; --red:#ff3b3b;
+  --txt:#eaf4ff; --mut:#7f9bbd;
+  --d:min(26vw, 50vh);
+  --font:"Avenir Next Condensed","Avenir Next","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg0);color:var(--txt);font-family:var(--font)}
+body{background:radial-gradient(ellipse 90% 70% at 50% 35%, var(--bg2) 0%, var(--bg1) 45%, var(--bg0) 100%);display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),1.5vh) max(env(safe-area-inset-right),2vw) max(env(safe-area-inset-bottom),1.5vh) max(env(safe-area-inset-left),2vw)}
+/* subtiele studiolichtbundels */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% -20%, rgba(80,160,255,.06) 0deg 4deg, transparent 4deg 14deg);mask-image:linear-gradient(#000,transparent 75%);-webkit-mask-image:linear-gradient(#000,transparent 75%)}
+
+header{position:relative;text-align:center;padding:1vh 0 2vh}
+#title{display:inline-block;font-weight:700;font-size:clamp(22px,4.2vw,56px);letter-spacing:.18em;text-transform:uppercase;color:#fff;text-shadow:0 0 18px rgba(58,168,255,.75),0 0 2px #fff;padding:0 .5em}
+#title span{color:var(--warm);text-shadow:0 0 18px rgba(255,154,46,.7)}
+#hold{position:absolute;left:50%;bottom:.8vh;height:3px;width:0;transform:translateX(-50%);background:var(--warm);box-shadow:0 0 8px var(--warm);transition:none}
+
+main{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;align-items:center}
+.team{display:flex;flex-direction:column;align-items:center;gap:2.2vh}
+.tap{display:flex;flex-direction:column;align-items:center;gap:1.8vh;cursor:pointer;padding:1vh 1vw}
+.dial{position:relative;width:var(--d);height:var(--d);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%, #16365f 0%, #0a1a33 60%, #050d1d 100%);
+  border:calc(var(--d)*.035) solid #1f5d99;box-shadow:0 0 0 calc(var(--d)*.012) #0b2442, 0 0 calc(var(--d)*.12) rgba(58,168,255,.35), inset 0 0 calc(var(--d)*.12) rgba(0,0,0,.7);
+  transition:border-color .2s, box-shadow .2s}
+.dial::after{content:"";position:absolute;inset:calc(var(--d)*.06);border-radius:50%;border:2px solid rgba(143,211,255,.15)}
+.secs{font-size:calc(var(--d)*.44);font-weight:600;font-variant-numeric:tabular-nums;line-height:1;color:#fff;text-shadow:0 0 calc(var(--d)*.05) rgba(58,168,255,.9),0 0 3px #fff}
+.name{font-size:clamp(16px,2.6vw,34px);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue2);max-width:30vw;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.team.run .dial{border-color:var(--warm);animation:pulse 1s ease-in-out infinite}
+.team.run .secs{text-shadow:0 0 calc(var(--d)*.06) rgba(255,154,46,.95),0 0 3px #fff}
+.team.run .name{color:var(--warm)}
+.team.run.low .dial{border-color:var(--red)}
+.team.out .dial{border-color:#5a1620;box-shadow:0 0 calc(var(--d)*.1) rgba(255,59,59,.35), inset 0 0 calc(var(--d)*.12) rgba(0,0,0,.8)}
+.team.out .secs{color:#ff8080;text-shadow:0 0 calc(var(--d)*.05) rgba(255,59,59,.8)}
+.team.out .name{color:#c06070}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 calc(var(--d)*.012) #3a2200,0 0 calc(var(--d)*.10) rgba(255,154,46,.45),inset 0 0 calc(var(--d)*.12) rgba(0,0,0,.7)}50%{box-shadow:0 0 0 calc(var(--d)*.012) #3a2200,0 0 calc(var(--d)*.22) rgba(255,154,46,.85),inset 0 0 calc(var(--d)*.12) rgba(0,0,0,.7)}}
+.shake .dial{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+
+.adds{display:flex;gap:1vw}
+button{font-family:var(--font);color:var(--txt);cursor:pointer}
+.adds button{min-width:clamp(56px,7.5vw,100px);min-height:clamp(48px,7vh,72px);font-size:clamp(18px,2.4vw,32px);font-weight:700;border-radius:4px;border:2px solid #2a6fb0;background:linear-gradient(#123a66,#0a2240);box-shadow:0 0 10px rgba(58,168,255,.25)}
+.adds button:active{background:linear-gradient(#ffb25a,#e0700e);border-color:#ffc27a;color:#1a0d00}
+
+.fly{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:calc(var(--d)*.22);font-weight:700;color:#ffd27a;text-shadow:0 0 12px #ff9a2e;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{from{opacity:1;transform:translate(-50%,-50%) scale(.8)}to{opacity:0;transform:translate(-50%,-160%) scale(1.15)}}
+
+footer{display:flex;justify-content:center;padding-top:1.5vh}
+#undo{display:flex;align-items:center;gap:.8em;min-height:clamp(48px,7vh,68px);padding:0 1.6em;font-size:clamp(16px,2vw,26px);font-weight:600;border-radius:4px;border:2px solid #3b4f6b;background:#0c1830}
+#undo:disabled{opacity:.35}
+#undo small{font-size:.75em;color:var(--mut);font-weight:500}
+#undo:not(:disabled):active{border-color:var(--warm)}
+
+/* developerpaneel */
+#dev{position:fixed;inset:0;background:rgba(2,6,15,.92);display:flex;align-items:center;justify-content:center;z-index:10;-webkit-user-select:text;user-select:text}
+#dev[hidden]{display:none}
+#dev .box{width:min(760px,94vw);max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#0b1830;border:2px solid #2a6fb0;padding:22px 26px}
+#dev h2{margin:0 0 4px;letter-spacing:.1em;text-transform:uppercase;color:var(--warm)}
+#dev p{margin:0 0 14px;color:var(--mut);font-size:15px}
+#dev .grid{display:grid;grid-template-columns:auto 1fr 120px;gap:10px 14px;align-items:center;margin-bottom:16px}
+#dev .grid b{color:var(--mut);font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+#dev label{font-size:17px}
+#dev input[type=text],#dev input[type=number]{width:100%;font:inherit;font-size:18px;padding:8px 10px;background:#06101f;color:#fff;border:1px solid #2a4a70;border-radius:2px;-webkit-user-select:text;user-select:text}
+#dev .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+#dev .row label{display:flex;gap:8px;align-items:center}
+#dev input[type=checkbox]{width:22px;height:22px}
+#dev .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#dev .btns button{font-size:18px;font-weight:600;padding:12px 18px;border-radius:3px;border:2px solid #2a6fb0;background:#123a66}
+#dev .btns .ok{background:#1d6b3a;border-color:#2fab5c}
+#dev .btns .danger{background:#5a1620;border-color:#b74750;margin-left:auto}
+#msg{min-height:1.2em;color:#ff9a9a;font-size:15px}
+</style>
+</head>
+<body>
+<header><div id="title"></div><div id="hold"></div></header>
+<main id="teams"></main>
+<footer><button id="undo" type="button" disabled>↶ Ongedaan maken <small id="undoLbl"></small></button></footer>
+
+<div id="dev" hidden>
+  <div class="box">
+    <h2>Developer</h2>
+    <p>Wijzigingen worden pas toegepast na "Toepassen". Seconden in hele seconden. Ook deze aanpassing kan je ongedaan maken.</p>
+    <div class="row"><label style="flex:1">Titel <input type="text" id="dTitle" maxlength="40"></label></div>
+    <div class="grid">
+      <b></b><b>Teamnaam</b><b>Seconden</b>
+      <label>Team 1</label><input type="text" id="dN0" maxlength="24"><input type="number" id="dS0" min="0" max="9999" inputmode="numeric">
+      <label>Team 2</label><input type="text" id="dN1" maxlength="24"><input type="number" id="dS1" min="0" max="9999" inputmode="numeric">
+      <label>Team 3</label><input type="text" id="dN2" maxlength="24"><input type="number" id="dS2" min="0" max="9999" inputmode="numeric">
+    </div>
+    <div class="row">
+      <label>Startwaarde (s) <input type="number" id="dStart" min="1" max="9999" inputmode="numeric" style="width:110px"></label>
+      <label><input type="checkbox" id="dSound"> Geluid</label>
+      <label><input type="checkbox" id="dTick"> Tik per seconde</label>
+      <button type="button" id="dTest" style="font-size:16px;padding:8px 12px;border:1px solid #2a6fb0;background:#123a66;border-radius:3px">Test geluid</button>
+    </div>
+    <div id="msg" aria-live="polite"></div>
+    <div class="btns">
+      <button type="button" class="ok" id="dApply">Toepassen</button>
+      <button type="button" id="dClose">Sluiten</button>
+      <button type="button" class="danger" id="dReset">Alles resetten</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="slimsteKlok.v1", N=3, HOLD_MS=3000;
+var S={title:"De Slimste Mens", start:60, names:["Team 1","Team 2","Team 3"], ms:[60000,60000,60000], sound:true, tick:false};
+var run={i:-1,t0:0,ms0:0}, undoStack=[], lastShown=[null,null,null];
+
+// ---------- opslag ----------
+try{var saved=JSON.parse(localStorage.getItem(KEY)); if(saved&&saved.ms&&saved.ms.length===N){for(var k in S){if(saved[k]!==undefined)S[k]=saved[k];}}}catch(e){}
+function save(){var c=JSON.parse(JSON.stringify(S)); if(run.i>=0)c.ms[run.i]=rem(run.i); try{localStorage.setItem(KEY,JSON.stringify(c));}catch(e){}}
+
+// ---------- tijd ----------
+function rem(i){return i===run.i?Math.max(0,run.ms0-(Date.now()-run.t0)):S.ms[i];}
+function secs(i){return Math.ceil(rem(i)/1000);}
+function startClock(i){run={i:i,t0:Date.now(),ms0:S.ms[i]};}
+function stopClock(){if(run.i<0)return; S.ms[run.i]=rem(run.i); run.i=-1;}
+function setMs(i,ms){ms=Math.max(0,ms); if(i===run.i){run.ms0=ms;run.t0=Date.now();}else S.ms[i]=ms;}
+
+// ---------- geluid (Web Audio, geen externe bestanden) ----------
+var ac=null, master=null;
+function A(){if(!ac){var C=window.AudioContext||window.webkitAudioContext; if(!C)return null; ac=new C(); master=ac.createGain(); master.gain.value=.9; master.connect(ac.destination);} if(ac.state!=="running")ac.resume(); return ac;}
+function tone(type,f,t,dur,g,f2){var o=ac.createOscillator(),v=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur); v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g,t+.005); v.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(v); v.connect(master); o.start(t); o.stop(t+dur+.05);}
+function ding(t){var f=1760,p=[[1,.30,1.6],[2.0,.14,1.0],[3.01,.10,.7],[4.2,.06,.5],[5.4,.04,.35]]; p.forEach(function(x){tone("sine",f*x[0],t,x[2],x[1]);});}
+var snd={
+  bells:function(n){var t=ac.currentTime+.01; for(var k=0;k<n;k++)ding(t+k*.17);},
+  start:function(){var t=ac.currentTime+.01; tone("triangle",523,t,.12,.35); tone("triangle",784,t+.09,.18,.35);},
+  stop:function(){var t=ac.currentTime+.01; tone("triangle",784,t,.12,.35); tone("triangle",523,t+.09,.22,.35);},
+  deny:function(){var t=ac.currentTime+.01; tone("square",140,t,.28,.12); tone("square",147,t,.28,.08);},
+  undo:function(){var t=ac.currentTime+.01; tone("sine",900,t,.22,.3,380);},
+  tick:function(){var t=ac.currentTime+.005; tone("square",1500,t,.025,.05);},
+  loser:function(){var t=ac.currentTime+.02, notes=[[392,.38],[370,.38],[349,.38],[330,1.3]];
+    notes.forEach(function(n,idx){var o=ac.createOscillator(),lp=ac.createBiquadFilter(),v=ac.createGain(); o.type="sawtooth"; o.frequency.setValueAtTime(n[0],t); lp.type="lowpass"; lp.frequency.setValueAtTime(1400,t); lp.frequency.linearRampToValueAtTime(500,t+n[1]);
+      v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(.28,t+.04); v.gain.setValueAtTime(.28,t+n[1]*.8); v.gain.linearRampToValueAtTime(0,t+n[1]);
+      if(idx===notes.length-1){var lfo=ac.createOscillator(),lg=ac.createGain(); lfo.frequency.value=6; lg.gain.value=9; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t+n[1]);}
+      o.connect(lp); lp.connect(v); v.connect(master); o.start(t); o.stop(t+n[1]+.05); t+=n[1]+.04;});}
+};
+function play(name,arg){if(!S.sound)return; if(!A())return; try{snd[name](arg);}catch(e){}}
+// iOS: audio pas activeren na eerste aanraking
+document.addEventListener("touchend",function u(){A(); document.removeEventListener("touchend",u);},{passive:true});
+
+// ---------- UI opbouwen ----------
+var main=document.getElementById("teams"), teamEls=[];
+for(var i=0;i<N;i++){(function(i){
+  var sec=document.createElement("section"); sec.className="team";
+  sec.innerHTML='<div class="tap" role="button" tabindex="0"><div class="dial"><div class="secs">0</div></div><div class="name"></div></div><div class="adds"><button type="button" data-s="10">+10</button><button type="button" data-s="20">+20</button><button type="button" data-s="30">+30</button></div>';
+  sec.querySelector(".tap").addEventListener("click",function(){tapTeam(i);});
+  sec.querySelectorAll(".adds button").forEach(function(b){b.addEventListener("click",function(){addSecs(i,+b.getAttribute("data-s"));});});
+  main.appendChild(sec); teamEls.push(sec);
+})(i);}
+var undoBtn=document.getElementById("undo"), undoLbl=document.getElementById("undoLbl"), titleEl=document.getElementById("title");
+
+function render(){
+  titleEl.textContent=S.title;
+  for(var i=0;i<N;i++){var el=teamEls[i], s=secs(i);
+    if(lastShown[i]!==s){el.querySelector(".secs").textContent=s; lastShown[i]=s;}
+    el.querySelector(".name").textContent=S.names[i];
+    el.classList.toggle("run",i===run.i); el.classList.toggle("low",i===run.i&&s<=10); el.classList.toggle("out",s<=0&&i!==run.i);}
+  undoBtn.disabled=!undoStack.length; undoLbl.textContent=undoStack.length?"("+undoStack[undoStack.length-1].label+")":"";
+}
+
+// ---------- acties ----------
+function pushUndo(label,fn){undoStack.push({label:label,fn:fn}); if(undoStack.length>100)undoStack.shift();}
+function tapTeam(i){
+  if(run.i===-1){
+    if(secs(i)<=0){play("deny"); shake(i); return;}
+    var before=S.ms[i]; startClock(i);
+    pushUndo("start "+S.names[i],function(){if(run.i===i)run.i=-1; S.ms[i]=before;});
+    play("start");
+  }else if(run.i===i){
+    stopClock();
+    pushUndo("stop "+S.names[i],function(){if(run.i===-1&&S.ms[i]>0)startClock(i);});
+    play("stop");
+  }else{play("deny"); shake(run.i); return;}
+  save(); render();
+}
+function addSecs(i,s){
+  setMs(i,rem(i)+s*1000);
+  pushUndo("+"+s+" "+S.names[i],function(){setMs(i,rem(i)-s*1000);});
+  play("bells",s/10); flyLabel(i,"+"+s); save(); render();
+}
+function doUndo(){var u=undoStack.pop(); if(!u)return; u.fn(); play("undo"); lastShown=[null,null,null]; save(); render();}
+function shake(i){var el=teamEls[i]; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); setTimeout(function(){el.classList.remove("shake");},400);}
+function flyLabel(i,txt){var d=document.createElement("div"); d.className="fly"; d.textContent=txt; var dial=teamEls[i].querySelector(".dial"); dial.appendChild(d); setTimeout(function(){d.remove();},950);}
+undoBtn.addEventListener("click",doUndo);
+document.addEventListener("keydown",function(e){if(!devEl.hidden)return; if((e.ctrlKey||e.metaKey)&&(e.key==="z"||e.key==="Z")){e.preventDefault(); doUndo();} var n=+e.key; if(n>=1&&n<=3&&!e.ctrlKey&&!e.metaKey)tapTeam(n-1);});
+
+// ---------- klok-lus ----------
+var lastTickSec=null, lastSave=0;
+setInterval(function(){
+  if(run.i>=0){var i=run.i, r=rem(i);
+    if(r<=0){S.ms[i]=0; run.i=-1; play("loser"); save();}
+    else{var s=Math.ceil(r/1000); if(S.tick&&lastTickSec!==null&&s!==lastTickSec)play("tick"); lastTickSec=s;
+      if(Date.now()-lastSave>1000){save(); lastSave=Date.now();}}
+  }else lastTickSec=null;
+  render();
+},100);
+
+// ---------- developerpaneel (3 s ingedrukt houden op de titel) ----------
+var devEl=document.getElementById("dev"), holdEl=document.getElementById("hold"), holdT=null, holdStart=0, holdRaf=null;
+function holdBegin(e){e.preventDefault(); holdStart=Date.now(); holdT=setTimeout(function(){holdEnd(); openDev();},HOLD_MS); (function f(){var p=Math.min(1,(Date.now()-holdStart)/HOLD_MS); holdEl.style.width=(p*60)+"%"; if(holdT)holdRaf=requestAnimationFrame(f);})();}
+function holdEnd(){clearTimeout(holdT); holdT=null; cancelAnimationFrame(holdRaf); holdEl.style.width="0";}
+titleEl.addEventListener("touchstart",holdBegin,{passive:false}); titleEl.addEventListener("mousedown",holdBegin);
+["touchend","touchcancel","mouseup","mouseleave"].forEach(function(ev){titleEl.addEventListener(ev,holdEnd);});
+
+var $=function(id){return document.getElementById(id);}, init=null;
+function openDev(){
+  init={title:S.title,start:S.start,names:S.names.slice(),secs:[secs(0),secs(1),secs(2)]};
+  $("dTitle").value=S.title; $("dStart").value=S.start; $("dSound").checked=S.sound; $("dTick").checked=S.tick; $("msg").textContent="";
+  for(var i=0;i<N;i++){$("dN"+i).value=S.names[i]; $("dS"+i).value=init.secs[i];}
+  devEl.hidden=false;
+}
+function intVal(id,min,max){var v=$(id).value.trim(); if(!/^\d+$/.test(v))return null; v=parseInt(v,10); return (v<min||v>max)?null:v;}
+$("dApply").addEventListener("click",function(){
+  var st=intVal("dStart",1,9999); if(st===null){$("msg").textContent="Startwaarde moet een geheel getal tussen 1 en 9999 zijn."; return;}
+  var ns=[],ss=[]; for(var i=0;i<N;i++){var n=$("dN"+i).value.trim()||("Team "+(i+1)); var s=intVal("dS"+i,0,9999); if(s===null){$("msg").textContent="Seconden van team "+(i+1)+" moeten tussen 0 en 9999 liggen."; return;} ns.push(n); ss.push(s);}
+  var prev={title:S.title,start:S.start,names:S.names.slice(),ms:[rem(0),rem(1),rem(2)]}, changedMs=[];
+  S.title=$("dTitle").value.trim()||"De Slimste Mens"; S.start=st; S.names=ns; S.sound=$("dSound").checked; S.tick=$("dTick").checked;
+  for(i=0;i<N;i++)if(ss[i]!==init.secs[i]){setMs(i,ss[i]*1000); changedMs.push(i);}
+  pushUndo("developer-aanpassing",function(){S.title=prev.title; S.start=prev.start; S.names=prev.names; changedMs.forEach(function(i){setMs(i,prev.ms[i]);});});
+  lastShown=[null,null,null]; save(); render(); devEl.hidden=true;
+});
+$("dClose").addEventListener("click",function(){devEl.hidden=true;});
+$("dTest").addEventListener("click",function(){var o=S.sound; S.sound=true; play("bells",3); setTimeout(function(){play("loser"); S.sound=o;},800);});
+$("dReset").addEventListener("click",function(){
+  var st=intVal("dStart",1,9999)||S.start;
+  if(!confirm("Alle klokken stoppen en op "+st+" seconden zetten?"))return;
+  var prev=[rem(0),rem(1),rem(2)]; run.i=-1; S.start=st; S.ms=[st*1000,st*1000,st*1000];
+  pushUndo("reset",function(){run.i=-1; S.ms=prev.slice();});
+  lastShown=[null,null,null]; save(); render(); devEl.hidden=true;
+});
+
+// pagina niet laten scrollen/zoomen (behalve in het paneel)
+document.addEventListener("touchmove",function(e){if(devEl.hidden)e.preventDefault();},{passive:false});
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+// scherm wakker houden waar ondersteund (niet betrouwbaar op iOS 16 als beginscherm-app)
+function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){});}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")wake(); else save();}); wake();
+window.addEventListener("pagehide",save);
+
+// offline cache
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(function(){});}
+
+render();
+})();
+</script>
+</body>
+</html>
